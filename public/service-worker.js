@@ -10,6 +10,12 @@ const SHELL = [
   '/icon-512.png',
   '/manifest.json',
 ]
+// Cached the first time a screen asks for them, never pre-downloaded: the
+// developer's mark is only on the login card and the dashboard rail, so
+// storefront visitors must not pay for it at install.
+const ON_DEMAND = [
+  '/attia-logo.png',
+]
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -71,7 +77,8 @@ self.addEventListener('fetch', event => {
     )
   } else if (
     url.pathname.startsWith('/_next/static/') ||
-    SHELL.includes(url.pathname)
+    SHELL.includes(url.pathname) ||
+    ON_DEMAND.includes(url.pathname)
   ) {
     event.respondWith(
       caches.match(request).then(cached => cached || fetch(request).then(response => {

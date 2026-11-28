@@ -42,15 +42,18 @@ export default function Sidebar({ active }) {
           ? <NavGroup key={item.label} label={item.label}>{item.children.map(link)}</NavGroup>
           : link(item))}
       </nav>
-      <div className="mt-auto flex flex-col items-center gap-1 pt-3">
+      {/* Developer signature, pinned to the foot of the rail. Lazy, so phones
+          (where the rail is hidden) never download it. */}
+      <div className="mt-auto shrink-0 pt-3">
         <img
           src="/attia-logo.png"
           alt="Attia Web Solution"
           width="40"
           height="23"
-          className="h-[23px] w-10 bg-transparent object-contain"
+          loading="lazy"
+          decoding="async"
+          className="h-auto w-10 bg-transparent object-contain"
         />
-        <span className="text-[8px] leading-tight tracking-[0.18em] text-gold/80">ATTIA</span>
       </div>
     </aside>
   )
