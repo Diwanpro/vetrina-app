@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Montserrat } from 'next/font/google'
 import { useRouter } from 'next/navigation'
 import { getAppContext } from '@/lib/app-context'
 import { describeDevice } from '@/lib/device'
@@ -16,6 +17,34 @@ function Logo() {
       height="109"
       className="mx-auto block h-auto w-auto max-h-[120px] max-w-[200px] bg-transparent object-contain"
     />
+  )
+}
+
+// The company name is set as in the brand reference (logo-final.html):
+// Montserrat ExtraBold, 0.28em tracking, gold.
+const brandFont = Montserrat({ subsets: ['latin'], weight: '800', display: 'swap' })
+
+// The developer's mark and name: under the product logo, above the fields.
+function DeveloperMark() {
+  return (
+    <>
+      {/* Decorative: the name is written right below it. */}
+      <img
+        src="/attia-logo.png"
+        alt=""
+        width="120"
+        height="69"
+        className="mx-auto mt-2 block h-auto w-[120px] max-w-full bg-transparent object-contain"
+      />
+      {/* The left padding balances the tracking after the last letter, so the
+          name stays centred under the mark (same trick as the reference). */}
+      <p
+        dir="ltr"
+        className={`${brandFont.className} mt-2 whitespace-nowrap pl-[0.28em] text-[10px] font-extrabold uppercase leading-[1.2] tracking-[0.28em] text-gold`}
+      >
+        ATTIA WEB SOLUTION
+      </p>
+    </>
   )
 }
 
@@ -63,15 +92,16 @@ export default function LoginForm() {
     finally { setLoading(false) }
   }
 
+  // pb-20 keeps the card clear of the links pinned to the bottom edge: with the
+  // developer's mark the card is taller, and on short phones the two would
+  // otherwise overlap.
   return (
-    <main className="relative min-h-screen flex flex-col items-center justify-center px-4 py-8">
+    <main className="relative min-h-screen flex flex-col items-center justify-center px-4 pt-8 pb-20">
       <div className="w-full max-w-md mx-auto bg-card rounded-2xl border border-white/5 px-5 py-8 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
         <div className="flex flex-col items-center mb-7">
           <Logo />
           <h1 className="sr-only">Vetrina</h1>
-          <p className="mt-4 text-[10px] tracking-[0.28em] uppercase text-neutral-500">
-            ATTIA WEB SOLUTION
-          </p>
+          <DeveloperMark />
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">

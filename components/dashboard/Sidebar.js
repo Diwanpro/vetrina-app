@@ -42,6 +42,19 @@ export default function Sidebar({ active }) {
           ? <NavGroup key={item.label} label={item.label}>{item.children.map(link)}</NavGroup>
           : link(item))}
       </nav>
+      {/* Developer signature, pinned to the foot of the rail. Lazy, so phones
+          (where the rail is hidden) never download it. */}
+      <div className="mt-auto shrink-0 pt-3">
+        <img
+          src="/attia-logo.png"
+          alt="Attia Web Solution"
+          width="40"
+          height="23"
+          loading="lazy"
+          decoding="async"
+          className="h-auto w-10 bg-transparent object-contain"
+        />
+      </div>
     </aside>
   )
 }
