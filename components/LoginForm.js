@@ -69,7 +69,7 @@ export default function LoginForm() {
         <div className="flex flex-col items-center mb-7">
           <Logo />
           <h1 className="sr-only">Vetrina</h1>
-          <p className="mt-4 text-[10px] tracking-[0.28em] uppercase text-neutral-500">
+          <p className="mt-3 text-[10px] font-bold tracking-[0.28em] uppercase text-gold">
             ATTIA WEB SOLUTION
           </p>
         </div>

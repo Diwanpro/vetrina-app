@@ -41,6 +41,16 @@ export default function Sidebar({ active = '/dashboard' }) {
           )
         })}
       </nav>
+      <div className="mt-auto flex flex-col items-center gap-1 pt-3">
+        <img
+          src="/attia-logo.png"
+          alt="Attia Web Solution"
+          width="40"
+          height="23"
+          className="h-[23px] w-10 bg-transparent object-contain"
+        />
+        <span className="text-[8px] leading-tight tracking-[0.18em] text-gold/80">ATTIA</span>
+      </div>
     </aside>
   )
 }
