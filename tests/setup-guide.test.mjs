@@ -11,7 +11,7 @@ test('public setup guide preserves the uploaded HTML unchanged', async () => {
 })
 test('guide and presentation links share responsive dark gold dashboard layout', async () => {
   const page = await read('app/dashboard/page.js')
-  for (const file of ['vetrina-guide.html', 'vetrina-presentation.html']) {
+  for (const file of ['vetrina-guide.html', 'vetrina-pitch-deck.html']) {
     assert.ok(page.includes(`href="/${file}" target="_blank" rel="noopener noreferrer"`))
   }
   assert.match(page, /دليل الاستخدام/)

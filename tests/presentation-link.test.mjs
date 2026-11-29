@@ -15,7 +15,9 @@ test('updated merchant presentation is served unchanged from public', async () =
 })
 test('dashboard presentation CTA opens a secure new tab with dark gold styling', async () => {
   const page = await read('app/dashboard/page.js')
-  assert.match(page, /href="\/vetrina-presentation.html" target="_blank" rel="noopener noreferrer"/)
+  // The button opens the pitch deck, which is served from public/.
+  assert.match(page, /href="\/vetrina-pitch-deck.html" target="_blank" rel="noopener noreferrer"/)
+  assert.match(await read('public/vetrina-pitch-deck.html'), /^<!doctype html>/i)
   assert.match(page, /شاهد العرض التقديمي/)
   assert.match(page, /hover:bg-gold\/20/)
   const config = await read('next.config.js')
