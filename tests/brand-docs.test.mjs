@@ -1,10 +1,12 @@
-// The developer's mark (Attia Web Solution) in the two static documents served
-// from public/: the pitch deck (cover and closing slide) and the user guide
-// (sidebar, plus the top of the page on phones).
+// The logos in the two static documents served from public/: the developer's
+// mark (Attia Web Solution) in the pitch deck (cover and closing slide) and in
+// the user guide (sidebar, plus the top of the page on phones), and the
+// Vetrina logo on the deck's cover.
 // The real files are parsed. jsdom applies their base styles; it does not
 // evaluate media queries, so the @media blocks are read rule by rule.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import zlib from 'node:zlib'
 import { existsSync, readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 
@@ -44,7 +46,6 @@ test('pitch deck cover: the mark sits beside the Vetrina logo, and below the tag
   assert.deepEqual(
     [side.className, vetrina.className, tagline.textContent, below.className, heading.tagName],
     ['maker side', 'hero-logo', 'THE ART OF RETAIL', 'maker below', 'H1'])
-  assert.equal(vetrina.getAttribute('src'), 'images/pitch/logo.png', 'the Vetrina logo stays')
   for (const mark of [side, below]) {
     assert.equal(mark.getAttribute('src'), MARK)
     assert.match(mark.alt, /Attia Web Solution$/)
@@ -54,9 +55,34 @@ test('pitch deck cover: the mark sits beside the Vetrina logo, and below the tag
   // One copy shows at a time. Beside the logo the slide gets no taller, so the
   // button under the headline stays on the first screen of a laptop.
   assert.deepEqual([shown(side), shown(below)], [true, false], 'wide screens: beside the logo')
+  // The two logos differ in height: both are centred on the same line.
+  assert.deepEqual([vetrina, side].map(image => style(image, 'vertical-align').value), ['middle', 'middle'])
   for (const media of [PHONE.deck, 'print']) {
     assert.deepEqual([shown(side, media), shown(below, media)], [false, true], `${media}: below the tagline`)
   }
+})
+
+test('pitch deck cover: the Vetrina logo has a transparent background, and the tagline sits on its own line under the logos', () => {
+  const { document, style } = open('vetrina-pitch-deck.html')
+  const logo = document.querySelector('#slide-1 .hero-logo')
+  // images/pitch/logo.png is the same artwork on an opaque black background,
+  // which showed as a black rectangle on the navy slide. The cover uses the
+  // app's own logo instead: 8-bit RGBA (colour type 6) with a clear corner.
+  assert.equal(logo.getAttribute('src'), 'logo.png')
+  assert.equal(document.querySelectorAll('img[src="images/pitch/logo.png"]').length, 0)
+  const png = readFileSync(new URL('logo.png', PUBLIC))
+  const data = []
+  for (let at = 8; at < png.length; at += png.readUInt32BE(at) + 12) {
+    if (png.toString('latin1', at + 4, at + 8) === 'IDAT') data.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)))
+  }
+  // Byte 0 is the row filter; bytes 1-4 are the corner pixel. Its alpha is 0.
+  assert.deepEqual([png[24], png[25], zlib.inflateSync(Buffer.concat(data))[4]], [8, 6, 0])
+  // .en alone makes the tagline inline-block: on wide screens it then shares
+  // the logos' line and pushes them off-centre.
+  assert.equal(style(document.querySelector('#slide-1 .brandline'), 'display').value, 'block')
+  // Printed slides lay their content out as a flex column, where an image
+  // sticks to the right edge unless it centres itself.
+  assert.equal(style(logo, 'align-self', 'print').value, 'center')
 })
 
 test('pitch deck closing slide: the new mark replaces the old logo, centred above the studio name', () => {
@@ -64,6 +90,10 @@ test('pitch deck closing slide: the new mark replaces the old logo, centred abov
   const [mark, studio] = document.querySelector('#slide-10 .content').children
   assert.equal(mark.getAttribute('src'), MARK)
   assert.match(mark.alt, /Attia Web Solution$/)
+  // The company's name is singular: "Solution".
+  assert.equal(studio.textContent, 'ATTIA WEB SOLUTION')
+  assert.equal(document.querySelector('#slide-10 .fineprint .en').textContent, 'Vetrina · By Attia Web Solution')
+  assert.doesNotMatch(document.documentElement.outerHTML, /solutions/i)
   assert.ok(studio.classList.contains('studio'))
   assert.equal(document.documentElement.outerHTML.includes('images/pitch/attia-logo.png'), false, 'the old logo is no longer referenced')
   // A block with auto side margins: centred, with the name on the line below.

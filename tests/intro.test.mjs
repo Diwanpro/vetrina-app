@@ -13,16 +13,18 @@ test('intro: Arabic RTL document and mobile viewport', () => {
   assert.ok(document.querySelector('main h1'))
 })
 
-test('intro: both actions retain the exact existing URLs and safe new tabs', () => {
+test('intro: the two actions open the pitch deck and the guide in safe new tabs', () => {
   const links = [...document.querySelectorAll('.actions a')]
   assert.deepEqual(links.map(a => a.href), [
-    'https://vetrina-app-wheat.vercel.app/vetrina-deck.html',
+    'https://vetrina-app-wheat.vercel.app/vetrina-pitch-deck.html',
     'https://vetrina-app-wheat.vercel.app/vetrina-guide.html',
   ])
   for (const a of links) {
     assert.equal(a.target, '_blank')
     assert.ok(a.relList.contains('noopener'))
     assert.ok(a.relList.contains('noreferrer'))
+    // Both documents are served from public/: the link must not lead to a 404.
+    assert.ok(existsSync(new URL(`../public${new URL(a.href).pathname}`, import.meta.url)), a.href)
   }
 })
 
