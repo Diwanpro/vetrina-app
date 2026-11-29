@@ -13,6 +13,14 @@ test('intro: Arabic RTL document and mobile viewport', () => {
   assert.ok(document.querySelector('main h1'))
 })
 
+test('intro: the company is named "Attia Web Solution", under the logo and in the footer', () => {
+  assert.equal(document.querySelector('.eyebrow').textContent, 'من Attia Web Solution')
+  assert.equal(document.querySelector('footer .wrap').lastChild.textContent, 'حلول رقمية متكاملة من Attia Web Solution')
+  // Title, description and attributes included: every mention in the page,
+  // however it is spaced or cased, is spelled the same way.
+  assert.deepEqual([...new Set(html.match(/attia\s*web\s*solutions?/gi))], ['Attia Web Solution'])
+})
+
 test('intro: the two actions open the pitch deck and the guide in safe new tabs', () => {
   const links = [...document.querySelectorAll('.actions a')]
   assert.deepEqual(links.map(a => a.href), [
