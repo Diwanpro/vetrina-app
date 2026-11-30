@@ -33,7 +33,9 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: '#121212',
+  // The logo's gold, as in manifest.json: the phone's status bar and the
+  // installed app's title bar. A storefront keeps its own (app/s/layout.js).
+  themeColor: '#d4af37',
 }
 
 export default function RootLayout({ children }) {

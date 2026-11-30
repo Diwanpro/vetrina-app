@@ -8,7 +8,7 @@ import test, { afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { JSDOM } from 'jsdom'
@@ -46,7 +46,8 @@ await build({
   stdin: { contents: `export { default as LoginForm } from './components/LoginForm'
     export { default as Sidebar } from './components/dashboard/Sidebar'
     export { default as TopBar } from './components/dashboard/TopBar'
-    export { default as RootLayout, metadata, viewport } from './app/layout'`, resolveDir: process.cwd() },
+    export { default as RootLayout, metadata, viewport } from './app/layout'
+    export { viewport as storeViewport } from './app/s/layout'`, resolveDir: process.cwd() },
   outfile, bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', loader: { '.js': 'jsx', '.css': 'empty' },
   alias: { '@': process.cwd() },
   external: ['react', 'react/*', 'react-dom', 'react-dom/*'],
@@ -56,7 +57,7 @@ await build({
     b.onLoad({ filter: /.*/, namespace: 'stub' }, ({ path }) => ({ contents: stubs[path], loader: 'jsx' }))
   } }],
 })
-const { LoginForm, Sidebar, TopBar, RootLayout, metadata, viewport } = await import(pathToFileURL(outfile))
+const { LoginForm, Sidebar, TopBar, RootLayout, metadata, viewport, storeViewport } = await import(pathToFileURL(outfile))
 
 // An 8-bit RGB or RGBA PNG, not interlaced, as rows of pixels.
 function decode(file) {
@@ -177,6 +178,10 @@ test('every screen shows the same file: the previous logo is not referenced any 
   // Login, sign-up, the two lock screens, the rail and the phone top bar.
   for (const file of ['components/LoginForm.js', 'app/signup/page.js', 'components/TrialCheck.js', 'app/super-admin/page.js',
     'components/dashboard/Sidebar.js', 'components/dashboard/TopBar.js']) assert.ok(screens.includes(file), file)
+  // The previous logo's files are deleted, so nothing can show it by mistake.
+  for (const file of ['logo.png', 'assets/logo.png', 'assets/logo-2.png', 'assets/deck/logo.png', 'images/pitch/logo.png']) {
+    assert.equal(existsSync(new URL(`../public/${file}`, import.meta.url)), false, file)
+  }
 })
 
 test('browser tab: the transparent icon; iPhone home screen: the copy on charcoal', () => {
@@ -195,14 +200,17 @@ test('browser tab: the transparent icon; iPhone home screen: the copy on charcoa
 test('installed app: the icons carry the art on charcoal, inside the area every launcher shape keeps', () => {
   const manifest = JSON.parse(readFileSync(new URL('../public/manifest.json', import.meta.url), 'utf8'))
   // The theme colour is the logo's gold: the same gold as the app's own --gold,
-  // so there is one gold everywhere. The launch screen stays charcoal, the
-  // colour the icons are drawn on (checked below, pixel against manifest).
+  // so there is one gold everywhere. The manifest and the pages agree: a page's
+  // own tag wins while it is open, and a different colour there would make the
+  // bar change after the launch screen.
   const gold = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8').match(/--gold:\s*(#[0-9a-f]{6})/i)[1]
-  assert.equal(manifest.theme_color, gold)
+  assert.deepEqual([manifest.theme_color, viewport.themeColor], [gold, gold])
+  // The launch screen stays charcoal, the colour the icons are drawn on
+  // (checked below, pixel against manifest).
   assert.equal(manifest.background_color, CHARCOAL)
-  // A page's own tag wins over the manifest while that page is open: inside
-  // the app the bar stays the colour of the screen under it.
-  assert.equal(viewport.themeColor, CHARCOAL)
+  // A storefront is the merchant's page, with the merchant's name and icon:
+  // its bar does not take Vetrina's gold.
+  assert.equal(storeViewport.themeColor, CHARCOAL)
   assert.deepEqual(manifest.icons.map(icon => `${icon.src} ${icon.sizes} ${icon.purpose}`),
     ['/icon-192.png 192x192 any', '/icon-512.png 512x512 any', '/icon-512.png 512x512 maskable'])
 
