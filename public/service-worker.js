@@ -3,18 +3,24 @@
  * Also owns Web Push display and notification-click routing.
  */
 const CACHE = 'vetrina-store-v5'
+// Downloaded again every time a changed copy of this file installs: that is how
+// a device that already has the app receives a new logo or new icons. The cache
+// keeps its name, so the pages and scripts saved for offline use stay in place.
 const SHELL = [
   '/offline.html',
-  '/logo.png',
+  '/vetrina-logo-full.png',
   '/icon-192.png',
   '/icon-512.png',
   '/manifest.json',
 ]
 // Cached the first time a screen asks for them, never pre-downloaded: the
 // developer's mark is only on the login card and the dashboard rail, so
-// storefront visitors must not pay for it at install.
+// storefront visitors must not pay for it at install. /logo.png is the previous
+// logo: a screen saved for offline use before the new one still asks for it,
+// and its copy is still in this cache.
 const ON_DEMAND = [
   '/attia-logo.png',
+  '/logo.png',
 ]
 
 self.addEventListener('install', event => {

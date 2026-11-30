@@ -36,13 +36,17 @@ test('intro: the two actions open the pitch deck and the guide in safe new tabs'
   }
 })
 
-test('intro: local logo exists with PNG signature and accessible alternative', () => {
+test('intro: the logo is the product\'s full logo, a local PNG with an accessible alternative', () => {
   const logo = document.querySelector('img.logo')
-  assert.equal(logo.getAttribute('src'), '/assets/deck/logo.png')
+  assert.equal(logo.getAttribute('src'), '/vetrina-logo-full.png')
   assert.ok(logo.alt.includes('Vetrina'))
-  const asset = new URL('../public/assets/deck/logo.png', import.meta.url)
+  const asset = new URL('../public/vetrina-logo-full.png', import.meta.url)
   assert.ok(existsSync(asset))
   assert.equal(readFileSync(asset).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  // The attributes give the file's size (640x460), so the page does not jump
+  // while it loads; the stylesheet sets a width, and the height follows it.
+  assert.deepEqual([logo.getAttribute('width'), logo.getAttribute('height')], ['640', '460'])
+  assert.equal(document.defaultView.getComputedStyle(logo).height, 'auto')
 })
 
 test('intro: responsive and reduced-motion rules remain; no executable scripts or forms', () => {

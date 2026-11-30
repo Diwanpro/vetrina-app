@@ -12,10 +12,13 @@ a{color:var(--tq);text-decoration:none;border-bottom:1px solid rgba(34,195,179,.
 .app{display:grid;grid-template-columns:310px 1fr;min-height:100vh}
 .sb{position:sticky;top:0;height:100vh;overflow:auto;background:linear-gradient(180deg,#121A2C,var(--pn));border-left:1px solid var(--ln);padding:22px 18px;display:flex;flex-direction:column;gap:16px}
 .br{display:flex;align-items:center;gap:12px}.br img{height:46px;width:auto}.br b{font-size:18px;font-weight:800}.br small{display:block;color:var(--br);font-size:13px;line-height:1.3}
-/* Developer credit. In the sidebar it sits 8px under the logo (the sidebar's own gap is 16px). On phones the
-   sidebar is a closed sheet, so .mk repeats the logo and the credit at the top of the page. */
+/* The product's logo: first in the sidebar. On phones it opens the page in .mk instead, and the
+   sheet leaves it out: there the sidebar is the index, and its rows need the room. */
+.vl{display:block;width:150px;height:auto;margin:0 auto}
+/* Developer credit. In the sidebar it sits 8px under the mark's row (the sidebar's own gap is 16px). On phones
+   the sidebar is a closed sheet, so .mk repeats the mark and the credit at the top of the page. */
 .by{font-size:12.5px;line-height:1.4;color:var(--br)}.sb .by{margin-top:-8px}
-.mk{display:none}.mk img{display:block;height:46px;width:auto;margin-bottom:6px}
+.mk{display:none}.mk img{display:block;height:46px;width:auto;margin-bottom:6px}.mk .vl{width:140px;height:auto;margin:0 0 16px}
 .sr{position:relative}
 .sr input{width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(212,175,55,.3);background:#0A0F1A;color:var(--iv);font:500 15px Tajawal,sans-serif;outline:0;transition:.25s}
 .sr input:focus{border-color:var(--g);box-shadow:0 0 0 4px rgba(212,175,55,.15)}
@@ -61,7 +64,7 @@ em{font-style:normal;background:linear-gradient(120deg,#F6E7AE,#D4AF37 50%,#B89A
 .none{text-align:center;color:var(--mu);padding:60px 0}
 #fab{display:none}.bd{display:none}
 @media(max-width:900px){
-.app{display:block}.mk{display:block}
+.app{display:block}.mk{display:block}.sb .vl{display:none}
 .sb{position:fixed;inset:auto 0 0 0;height:auto;max-height:80vh;z-index:30;border:1px solid rgba(212,175,55,.3);border-radius:24px 24px 0 0;transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 -30px 80px rgba(0,0,0,.7)}
 .sb:before{content:"";align-self:center;width:44px;height:5px;border-radius:9px;background:#3a4357;flex:none;margin-top:-10px}
 body.sh .sb{transform:none}
@@ -86,6 +89,7 @@ em{background:none;color:#7A5C0A}
 <button id="fab" onclick="document.body.classList.add('sh')">☰ الفهرس</button>
 <div class="app">
 <aside class="sb">
+<img class="vl" src="vetrina-logo-full.png" alt="Vetrina" width="640" height="460">
 <div class="br"><img src="attia-logo.png" alt="" width="360" height="208"><div><b>دليل الاستخدام</b><small>Vetrina</small></div></div>
 <p class="by">صُنع بواسطة Attia Web Solution</p>
 <div class="sr"><input id="q" type="search" placeholder="ابحث… مثال: باركود" autocomplete="off"><div id="cnt"></div></div>
@@ -93,7 +97,7 @@ em{background:none;color:#7A5C0A}
 <div class="ft">اضغط ‎/‎ للبحث السريع</div>
 </aside>
 <main>
-<div class="mk"><img src="attia-logo.png" alt="" width="360" height="208"><p class="by">صُنع بواسطة Attia Web Solution</p></div>
+<div class="mk"><img class="vl" src="vetrina-logo-full.png" alt="" width="640" height="460"><img src="attia-logo.png" alt="" width="360" height="208"><p class="by">صُنع بواسطة Attia Web Solution</p></div>
 <header class="hero"><div style="color:var(--tq);font-weight:700">دليل التاجر والموظف</div><h1>تعلّم <em>Vetrina</em> خطوة بخطوة</h1><p>من إضافة أول منتج إلى إغلاق يومك، كل ما تحتاجه في مكان واحد. ابحث بكلمة أو اختر قسماً من الفهرس.</p></header>
 
 <section class="sec" id="s1" data-t="التنقل واختيار الفرع" data-d="القائمة والشريط العلوي">

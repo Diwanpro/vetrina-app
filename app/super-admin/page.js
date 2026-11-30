@@ -97,7 +97,7 @@ export default function SuperAdminPage() {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-surface px-4">
         <form onSubmit={unlock} className="w-full max-w-sm rounded-2xl border border-gold/20 bg-card p-6 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
-          <img src="/logo.png" alt="Vetrina" width="120" height="66" className="mx-auto mb-5 h-auto w-auto max-h-[90px] max-w-[160px] bg-transparent object-contain" />
+          <img src="/vetrina-logo-full.png" alt="Vetrina" width="130" height="93" className="mx-auto mb-5 h-auto w-[130px] max-w-full bg-transparent object-contain" />
           <h1 className="mb-1 text-center text-lg text-gold">لوحة الإدارة العليا</h1>
           <p className="mb-5 text-center text-[11px] tracking-[0.2em] text-neutral-500">ATTIA WEB SOLUTION</p>
           <label className="block text-sm text-neutral-300">كلمة المرور

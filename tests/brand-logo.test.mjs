@@ -1,7 +1,8 @@
 // The developer's mark (Attia Web Solution): on the login card above the
 // fields, and as a small signature at the foot of the dashboard rail.
 // The real components are rendered; only the session, router, font loader and
-// backend clients are fixtures. The real service worker runs in a sandbox.
+// backend clients are fixtures. The real service worker runs in a sandbox: how
+// it keeps the mark, the product's logo and the icons.
 import test, { afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -21,6 +22,8 @@ const { render, screen, within, cleanup } = await import('@testing-library/react
 afterEach(cleanup)
 
 const MARK = '/attia-logo.png'
+// The product's own logo, which the mark sits under. tests/vetrina-logo.test.mjs covers it.
+const PRODUCT = '/vetrina-logo-full.png'
 // public/attia-logo.png is a web-sized copy of the supplied artwork (858x496):
 // 3x the widest size it is shown at, so it stays sharp on phone screens.
 const SOURCE = { width: 360, height: 208 }
@@ -69,7 +72,7 @@ test('the mark is a real transparent PNG, so the dark surface shows through', as
 
 test('login: the mark is added under the product logo and above the fields, with the company name beneath it', () => {
   const { container } = render(createElement(LoginForm))
-  const product = container.querySelector('img[src="/logo.png"]')
+  const product = container.querySelector(`img[src="${PRODUCT}"]`)
   const mark = container.querySelector(`img[src="${MARK}"]`)
   const username = screen.getByLabelText('اسم المستخدم')
   assert.ok(product, 'the Vetrina logo stays on the login card')
@@ -107,7 +110,7 @@ test('dashboard rail: the mark is a 40px signature at the foot, after the naviga
   assert.equal(rail.lastElementChild, foot)
   assert.ok(foot.classList.contains('mt-auto'), 'pushed to the bottom of the rail')
   assert.equal(foot.textContent, '', 'the signature is the logo alone')
-  assert.equal(rail.firstElementChild.getAttribute('src'), '/logo.png', 'the product logo keeps the top of the rail')
+  assert.equal(rail.firstElementChild.getAttribute('src'), PRODUCT, 'the product logo keeps the top of the rail')
   assert.ok(comesBefore(within(rail).getByRole('navigation'), mark))
 })
 
@@ -139,13 +142,13 @@ async function serviceWorker() {
     return { handled: response !== undefined, result }
   }
   const get = pathname => dispatch('fetch', { request: { method: 'GET', mode: 'no-cors', url: `https://local.test${pathname}` } })
-  return { dispatch, get, precached, fetched }
+  return { dispatch, get, precached, fetched, stored }
 }
 
 test('service worker: the mark is cached on first use and never pre-downloaded', async () => {
   const worker = await serviceWorker()
   await worker.dispatch('install')
-  assert.ok(worker.precached.includes('/logo.png'))
+  assert.ok(worker.precached.includes(PRODUCT))
   assert.ok(!worker.precached.includes(MARK), 'storefront visitors do not download the developer mark at install')
 
   const first = await worker.get(MARK)
@@ -158,4 +161,22 @@ test('service worker: the mark is cached on first use and never pre-downloaded',
   // The rule was not widened: build assets are still cached, other public files still are not.
   assert.ok((await worker.get('/_next/static/chunks/app.js')).handled)
   assert.equal((await worker.get('/images/pitch/logo.png')).handled, false)
+})
+
+test('service worker: the new logo and icons are downloaded at install; a page saved earlier still gets the previous logo', async () => {
+  const worker = await serviceWorker()
+  await worker.dispatch('install')
+  // A changed worker file installs again: that is when a device that already
+  // has the app downloads the new logo, the new icons and the manifest.
+  for (const file of [PRODUCT, '/icon-192.png', '/icon-512.png', '/manifest.json']) assert.ok(worker.precached.includes(file), file)
+  assert.ok(!worker.precached.includes('/logo.png'), 'the previous logo is not downloaded any more')
+
+  // A dashboard screen saved for offline use before the change still asks for
+  // /logo.png. Its copy is in the cache, and it is served without the network.
+  const saved = { ok: true }
+  worker.stored.set('https://local.test/logo.png', saved)
+  const offline = await worker.get('/logo.png')
+  assert.ok(offline.handled)
+  assert.equal(offline.result, saved)
+  assert.deepEqual(worker.fetched, [])
 })

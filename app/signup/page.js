@@ -70,7 +70,7 @@ export default function SignupPage() {
       <div className="w-full max-w-md">
         <form onSubmit={submit} className="rounded-2xl border border-white/5 bg-card px-5 py-8 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
           <div className="mb-7 flex flex-col items-center">
-            <img src="/logo.png" alt="Vetrina" width="180" height="98" className="mx-auto block h-auto w-auto max-h-[110px] max-w-[180px] bg-transparent object-contain" />
+            <img src="/vetrina-logo-full.png" alt="Vetrina" width="160" height="115" className="mx-auto block h-auto w-[160px] max-w-full bg-transparent object-contain" />
             <h1 className="mt-4 text-center text-lg text-gold">ابدأ تجربتك المجانية</h1>
             <p className="mt-1 text-[10px] tracking-[0.28em] uppercase text-neutral-500">7 DAYS · NO CARD REQUIRED</p>
           </div>
