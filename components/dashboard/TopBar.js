@@ -41,8 +41,9 @@ export default function TopBar() {
 
   return <header className="sticky top-0 z-30 border-b border-white/5 bg-[#141414]/95 backdrop-blur">
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2 md:px-4">
-      <img src="/logo.png" alt="Vetrina" width="57" height="31"
-        className="h-7 w-auto shrink-0 bg-transparent object-contain md:hidden" />
+      {/* 36px tall: as tall as the two lines of text beside it, so the bar keeps its height. */}
+      <img src="/vetrina-logo-full.png" alt="Vetrina" width="50" height="36"
+        className="h-9 w-auto shrink-0 bg-transparent object-contain md:hidden" />
 
       {/* Date and connection state share the flexible row. min-w-0 plus truncate
           is what stops the date from being clipped on a phone. */}

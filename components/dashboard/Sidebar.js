@@ -30,12 +30,13 @@ export default function Sidebar({ active }) {
 
   return (
     <aside className="hidden md:flex w-[84px] shrink-0 flex-col items-center border-l border-white/5 bg-[#161616] py-3 h-dvh overflow-y-auto sticky top-0">
+      {/* The rail is 84px wide: at 72px the logo is as wide as the buttons under it. */}
       <img
-        src="/logo.png"
+        src="/vetrina-logo-full.png"
         alt="Vetrina"
-        width="73"
-        height="40"
-        className="h-10 w-auto max-w-full shrink-0 bg-transparent object-contain mb-4"
+        width="72"
+        height="52"
+        className="h-auto w-[72px] max-w-full shrink-0 bg-transparent object-contain mb-3"
       />
       <nav className="flex flex-col items-center gap-1 w-full px-1.5">
         {items.map(item => item.children

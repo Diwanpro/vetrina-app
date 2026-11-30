@@ -6,7 +6,7 @@
   "start_url": "/dashboard/pos",
   "display": "standalone",
   "background_color": "#121212",
-  "theme_color": "#121212",
+  "theme_color": "#d4af37",
   "dir": "rtl",
   "lang": "ar",
   "icons": [

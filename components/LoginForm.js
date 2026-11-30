@@ -8,14 +8,16 @@ import { describeDevice } from '@/lib/device'
 import { registerDeviceSession } from '@/lib/sessions'
 import { supabase } from '@/lib/supabase'
 
+// At 160px wide the page still fits a 360x640 phone; at 165px it starts to
+// scroll. The file is 640x460, so it stays sharp on 3x screens.
 function Logo() {
   return (
     <img
-      src="/logo.png"
+      src="/vetrina-logo-full.png"
       alt="Vetrina"
-      width="200"
-      height="109"
-      className="mx-auto block h-auto w-auto max-h-[120px] max-w-[200px] bg-transparent object-contain"
+      width="160"
+      height="115"
+      className="mx-auto block h-auto w-[160px] max-w-full bg-transparent object-contain"
     />
   )
 }

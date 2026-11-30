@@ -1,7 +1,7 @@
-// The logos in the two static documents served from public/: the developer's
-// mark (Attia Web Solution) in the pitch deck (cover and closing slide) and in
-// the user guide (sidebar, plus the top of the page on phones), and the
-// Vetrina logo on the deck's cover.
+// The logos in the two static documents served from public/: the product's
+// logo (Vetrina) and the developer's mark (Attia Web Solution), together on the
+// pitch deck's cover and closing slide and in the user guide (sidebar, plus the
+// top of the page on phones).
 // The real files are parsed. jsdom applies their base styles; it does not
 // evaluate media queries, so the @media blocks are read rule by rule.
 import test from 'node:test'
@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 
 const MARK = 'attia-logo.png'
+const LOGO = 'vetrina-logo-full.png'
 const CREDIT = 'صُنع بواسطة Attia Web Solution'
 const PUBLIC = new URL('../public/', import.meta.url)
 const PHONE = { deck: '(max-width:760px)', guide: '(max-width:900px)' }
@@ -25,6 +26,13 @@ function open(file) {
   // the base rules and use selectors of the same weight, so this is the cascade.
   function style(element, property, media) {
     let value = window.getComputedStyle(element).getPropertyValue(property), important = false
+    // jsdom loses a longhand such as margin-top:calc(var(--logo)*.07) when an
+    // earlier rule set the shorthand. The rules themselves still hold it.
+    if (!value) {
+      for (const rule of document.styleSheets[0].cssRules) {
+        if (rule.style?.getPropertyValue(property) && matches(element, rule.selectorText)) value = rule.style.getPropertyValue(property)
+      }
+    }
     if (media) {
       const block = [...document.styleSheets[0].cssRules].find(rule => rule.media?.mediaText === media)
       assert.ok(block, `${file} has an @media ${media} block`)
@@ -62,15 +70,18 @@ test('pitch deck cover: the mark sits beside the Vetrina logo, and below the tag
   }
 })
 
-test('pitch deck cover: the Vetrina logo has a transparent background, and the tagline sits on its own line under the logos', () => {
+test('pitch deck cover: the Vetrina logo is the new transparent file, and the tagline sits on its own line under the logos', () => {
   const { document, style } = open('vetrina-pitch-deck.html')
   const logo = document.querySelector('#slide-1 .hero-logo')
-  // images/pitch/logo.png is the same artwork on an opaque black background,
-  // which showed as a black rectangle on the navy slide. The cover uses the
-  // app's own logo instead: 8-bit RGBA (colour type 6) with a clear corner.
-  assert.equal(logo.getAttribute('src'), 'logo.png')
-  assert.equal(document.querySelectorAll('img[src="images/pitch/logo.png"]').length, 0)
-  const png = readFileSync(new URL('logo.png', PUBLIC))
+  const tagline = document.querySelector('#slide-1 .brandline')
+  assert.equal(logo.getAttribute('src'), LOGO)
+  // The attributes give the file's size, so the slide does not jump while it
+  // loads. Every mode sets a width only: the height follows the file.
+  assert.deepEqual([logo.getAttribute('width'), logo.getAttribute('height')], ['640', '460'])
+  for (const media of [undefined, PHONE.deck, 'print']) assert.equal(style(logo, 'height', media).value, 'auto', media)
+  // An opaque background would show as a rectangle on the navy slide. The file
+  // is 8-bit RGBA (colour type 6) with a clear corner.
+  const png = readFileSync(new URL(LOGO, PUBLIC))
   const data = []
   for (let at = 8; at < png.length; at += png.readUInt32BE(at) + 12) {
     if (png.toString('latin1', at + 4, at + 8) === 'IDAT') data.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)))
@@ -79,15 +90,24 @@ test('pitch deck cover: the Vetrina logo has a transparent background, and the t
   assert.deepEqual([png[24], png[25], zlib.inflateSync(Buffer.concat(data))[4]], [8, 6, 0])
   // .en alone makes the tagline inline-block: on wide screens it then shares
   // the logos' line and pushes them off-centre.
-  assert.equal(style(document.querySelector('#slide-1 .brandline'), 'display').value, 'block')
+  assert.equal(style(tagline, 'display').value, 'block')
+  // The file has almost no empty margin under the wordmark: the tagline keeps
+  // its own distance, a share of the logo's width.
+  assert.equal(style(logo, 'width').value, 'var(--logo)')
+  assert.match(style(tagline, 'margin-top').value, /^calc\(var\(--logo\)\*\.\d+\)$/)
   // Printed slides lay their content out as a flex column, where an image
   // sticks to the right edge unless it centres itself.
   assert.equal(style(logo, 'align-self', 'print').value, 'center')
 })
 
-test('pitch deck closing slide: the new mark replaces the old logo, centred above the studio name', () => {
+test('pitch deck closing slide: the Vetrina logo and the mark share one row, the mark above the studio name', () => {
   const { document, style } = open('vetrina-pitch-deck.html')
-  const [mark, studio] = document.querySelector('#slide-10 .content').children
+  const [row, eyebrow] = document.querySelector('#slide-10 .content').children
+  const [vetrina, maker] = row.children
+  const [mark, studio] = maker.children
+  assert.deepEqual([row.className, maker.className, eyebrow.className], ['signoff', 'signoff-maker', 'eyebrow'])
+  assert.equal(vetrina.getAttribute('src'), LOGO)
+  assert.match(vetrina.alt, /Vetrina$/)
   assert.equal(mark.getAttribute('src'), MARK)
   assert.match(mark.alt, /Attia Web Solution$/)
   // The company's name is singular: "Solution".
@@ -96,45 +116,75 @@ test('pitch deck closing slide: the new mark replaces the old logo, centred abov
   assert.doesNotMatch(document.documentElement.outerHTML, /solutions/i)
   assert.ok(studio.classList.contains('studio'))
   assert.equal(document.documentElement.outerHTML.includes('images/pitch/attia-logo.png'), false, 'the old logo is no longer referenced')
-  // A block with auto side margins: centred, with the name on the line below.
+  // One row in every mode, so the slide is no taller than it was with the mark
+  // alone. The product comes first, on the left as on the cover, whichever way
+  // the page reads; a hairline separates the two.
+  for (const media of [undefined, PHONE.deck, 'print']) assert.equal(style(row, 'display', media).value, 'flex', media)
+  assert.deepEqual(['direction', 'align-items', 'justify-content'].map(property => style(row, property).value), ['ltr', 'center', 'center'])
+  assert.match(style(maker, 'border-left').value, /^1px solid/)
+  // The mark is a block with auto side margins: centred, with the name on the line below.
   assert.deepEqual(['display', 'margin-left', 'margin-right'].map(property => style(mark, property).value), ['block', 'auto', 'auto'])
-  // The old logo was squeezed into a fixed 95x105 box. The new file is wide
-  // (360x208), so every mode sets a width only and lets the height follow.
-  for (const media of [undefined, PHONE.deck, 'print']) assert.equal(style(mark, 'height', media).value, 'auto', media)
+  // Both files are wider than tall (640x460 and 360x208): every mode sets a
+  // width only and lets the height follow.
+  for (const image of [vetrina, mark]) {
+    for (const media of [undefined, PHONE.deck, 'print']) assert.equal(style(image, 'height', media).value, 'auto', `${image.className} ${media}`)
+  }
+  // On phones the pair has to fit 320px: the three widths shrink with the screen.
+  for (const [element, property] of [[vetrina, 'width'], [mark, 'width'], [studio, 'font-size']]) {
+    assert.match(style(element, property, PHONE.deck).value, /^min\(.+vw\)$/, `${element.className} ${property}`)
+  }
 })
 
-test('guide sidebar: the mark replaces the previous logo, with the credit right under it', () => {
+test('guide sidebar: the Vetrina logo on top, then the mark beside the title, with the credit right under it', () => {
   const { document, style } = open('vetrina-guide.html')
-  const [brand, credit] = document.querySelector('.sb').children
+  const [vetrina, brand, credit] = document.querySelector('.sb').children
+  assert.deepEqual([vetrina.tagName, vetrina.getAttribute('src'), vetrina.alt], ['IMG', LOGO, 'Vetrina'])
+  // Centred in the column, at a set width; the height follows the file (640x460).
+  assert.deepEqual(['display', 'width', 'height', 'margin-left', 'margin-right'].map(property => style(vetrina, property).value),
+    ['block', '150px', 'auto', 'auto', 'auto'])
   const logo = brand.querySelector('img')
   assert.equal(logo.getAttribute('src'), MARK)
   assert.equal(document.querySelectorAll('img[src="assets/logo.png"]').length, 0, 'the previous logo is gone')
   assert.equal(brand.querySelector('div').textContent, 'دليل الاستخدامVetrina', 'the title is unchanged')
   assert.deepEqual([credit.className, credit.textContent], ['by', CREDIT])
-  // As tall as the logo it replaces; width:auto keeps the file's proportions
+  // As tall as the logo it replaced; width:auto keeps the file's proportions
   // in spite of its width attribute.
   assert.deepEqual([style(logo, 'height').value, style(logo, 'width').value], ['46px', 'auto'])
 })
 
-test('guide on phones: the sidebar is a closed sheet there, so the mark and the credit also open the page', () => {
+test('guide on phones: the sidebar is a closed sheet there, so the logo, the mark and the credit open the page', () => {
   const { document, style, shown } = open('vetrina-guide.html')
   const [header, hero] = document.querySelector('main').children
   assert.deepEqual([header.className, hero.className], ['mk', 'hero'])
-  assert.equal(header.querySelector('img').getAttribute('src'), MARK)
+  const [vetrina, mark] = header.querySelectorAll('img')
+  assert.deepEqual([vetrina.getAttribute('src'), mark.getAttribute('src')], [LOGO, MARK])
+  // The header gives its images the mark's height, 46px. The logo sets its own
+  // size, or it would be squeezed to 140x46.
+  assert.deepEqual([style(mark, 'height').value, style(mark, 'width').value], ['46px', 'auto'])
+  assert.deepEqual([style(vetrina, 'width').value, style(vetrina, 'height').value], ['140px', 'auto'])
   assert.equal(header.querySelector('.by').textContent, CREDIT)
   // Why the copy exists: at this width the sidebar is moved off screen until
   // the index button is pressed.
   assert.match(style(document.querySelector('.sb'), 'transform', PHONE.guide).value, /^translateY\(1\d\d%\)$/)
   assert.deepEqual([shown(header), shown(header, PHONE.guide)], [false, true])
+  // The sheet itself is the index: it leaves the logo out and keeps the room for its rows.
+  const inSheet = document.querySelector('.sb').firstElementChild
+  assert.deepEqual([shown(inSheet), shown(inSheet, PHONE.guide)], [true, false])
   // Printed pages stay as they were. !important, because paper narrower than
   // 900px also matches the phone rule.
   assert.deepEqual(style(header, 'display', 'print'), { value: 'none', important: true })
 })
 
-test('both documents: every local image they reference exists', () => {
-  for (const file of ['vetrina-pitch-deck.html', 'vetrina-guide.html']) {
-    const sources = [...open(file).document.querySelectorAll('img')].map(image => image.getAttribute('src'))
-    assert.ok(sources.includes(MARK), file)
-    for (const source of sources) assert.ok(existsSync(new URL(source, PUBLIC)), `${file}: ${source}`)
+test('the documents: every local image they reference exists, and none is the previous Vetrina logo', () => {
+  // The deck and the guide carry both logos; the intro page and the older deck carry the product's.
+  const documents = { 'vetrina-pitch-deck.html': [LOGO, MARK], 'vetrina-guide.html': [LOGO, MARK], 'intro.html': [LOGO], 'vetrina-deck.html': [LOGO] }
+  for (const [file, expected] of Object.entries(documents)) {
+    // intro.html addresses its logo from the site root.
+    const sources = [...open(file).document.querySelectorAll('img')].map(image => image.getAttribute('src').replace(/^\//, ''))
+    for (const source of expected) assert.ok(sources.includes(source), `${file}: ${source}`)
+    for (const source of sources) {
+      assert.ok(existsSync(new URL(source, PUBLIC)), `${file}: ${source}`)
+      assert.doesNotMatch(source, /(^|\/)logo(-2)?\.png$/, `${file}: ${source}`)
+    }
   }
 })

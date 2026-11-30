@@ -20,7 +20,7 @@ export default function TrialCheck({ tenant, role, onActivated }) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-10 text-neutral-100" role="alert">
       <div className="w-full max-w-lg rounded-2xl border border-gold/30 bg-card p-6 shadow-[0_8px_40px_rgba(0,0,0,0.55)]">
-        <img src="/logo.png" alt="Vetrina" width="150" height="82" className="mx-auto mb-6 block h-auto w-auto max-h-[90px] max-w-[150px] bg-transparent object-contain" />
+        <img src="/vetrina-logo-full.png" alt="Vetrina" width="130" height="93" className="mx-auto mb-6 block h-auto w-[130px] max-w-full bg-transparent object-contain" />
 
         <p className="mb-2 text-center text-[11px] tracking-[0.28em] text-gold">VETRINA · TRIAL</p>
         <h1 className="mb-3 text-center text-xl text-gold">انتهت فترتك التجريبية</h1>
